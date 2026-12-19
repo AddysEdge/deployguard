@@ -1,6 +1,8 @@
 # Recorded published-binary demo
 
-This snapshot came from [workflow run 42758992185](https://github.com/AddysEdge/deployguard/actions/runs/42758992185).
+This snapshot came from [workflow run 42758992185](https://github.com/AddysEdge/deployguard/actions/runs/42758992185)
+and was recorded with the v0.1.0 release. GitHub keeps workflow logs for 90 days, so these
+committed files are the durable copy.
 Its Linux, Windows and macOS jobs all passed. The committed report files below are
 the Linux job's output, downloaded without changing their contents.
 

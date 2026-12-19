@@ -4,29 +4,75 @@
 
 [Download binaries](https://github.com/AddysEdge/deployguard/releases/latest) ·
 [Run the packaged demo](docs/downloads.md) ·
-[Passing gate](https://github.com/AddysEdge/deployguard/actions/runs/40748712946) ·
-[Intentionally blocked regression](https://github.com/AddysEdge/deployguard/actions/runs/37548443328)
+[Recorded demo evidence](docs/demo/README.md) ·
+[Architecture](docs/architecture.md)
 
 **DeployGuard runs the same API workload against the current (baseline) and candidate backend releases and detects behavioral, contract, error and performance regressions before deployment.**
 
+**The problem.** A release can pass its own tests and still change what its API returns: a field
+disappears, a number becomes a string, an endpoint starts returning 500, or responses get slower.
+Those changes break clients, and nothing in the candidate's own test suite compares it with the
+release it replaces.
+
 It is a single Go CLI meant for a CI release gate. You describe a small, versioned GET/HEAD workload in YAML, point it at two controlled environments, and get a terminal summary, a versioned JSON report, and an exit code that a pipeline can act on.
+
+### What is verified
+
+- **14/14 seeded release scenarios get their expected verdict**: removed field, type change,
+  status change, server error, +120 ms latency, ignored volatile fields, reordered keys, added
+  field, unstable and unavailable baselines, and noisy latency. CI re-runs this on every push
+  ([cases](#fixtures-and-seeded-evaluation)). These are synthetic fixtures with known answers,
+  not a measure of accuracy on real APIs.
+- **Exact JSON comparison without a diff library:** numbers are compared as exact decimals (never
+  `float64`), `null` differs from a missing field, object key order is ignored and array order is not.
+- **A two-round p95 gate:** latency blocks a release only when the candidate's p95 exceeds the
+  baseline's by both an absolute and a relative threshold in both of two alternating rounds.
+- **A CI exit-code contract:** `0` pass or warn, `1` regression, `2` inconclusive (untrustworthy
+  baseline), `3` usage or configuration error, `130` canceled.
+- **Release binaries** for Linux, macOS and Windows (amd64 and arm64) with SHA-256 checksums,
+  built with CGO disabled and `-trimpath`. The v0.1.1 binaries were rebuilt locally from the
+  tag and matched the published ones byte for byte. Built with Go 1.27.5; `govulncheck`
+  reported no known vulnerabilities in December 2026.
+- **Tested in CI** on Ubuntu (including the race detector) and Windows.
+
+### How it works
+
+```mermaid
+flowchart LR
+    W["workload.yaml<br/>GET/HEAD scenarios"] --> DG["deployguard compare"]
+    DG -->|"baseline, candidate,<br/>baseline, candidate"| B[("baseline<br/>release")]
+    DG --> C[("candidate<br/>release")]
+    DG --> BEH["behavior check<br/>baseline stability, then<br/>semantic JSON diff"]
+    BEH --> PERF["optional p95 gate<br/>2 alternating rounds"]
+    PERF --> OUT["terminal summary,<br/>report.json, exit code"]
+```
+
+Each scenario is observed four times in a fixed order. If the baseline is unhealthy or
+unstable, the result is INCONCLUSIVE rather than a guess. Package responsibilities and
+failure handling are in [docs/architecture.md](docs/architecture.md).
 
 ## Recorded demo
 
 ![Recorded output from the published binary on synthetic APIs](docs/demo/terminal.svg)
 
 The actual release executable passes harmless JSON key reordering and blocks a removed field.
-This image shows selected recorded output with long lines wrapped; the complete
-[transcript](docs/demo/transcript.txt), [reports and provenance](docs/demo/README.md)
-are committed beside it. These two synthetic cases are not a production benchmark.
+This image shows selected recorded output from the v0.1.0 release, with long lines wrapped;
+the complete [transcript](docs/demo/transcript.txt) and the
+[reports and provenance](docs/demo/README.md) are committed beside it. These two synthetic
+cases are not a production benchmark.
 
 [Run the demo yourself](docs/downloads.md) ·
-[Cross-platform verification](https://github.com/AddysEdge/deployguard/actions/runs/42758992185) ·
 [Report setup feedback](https://github.com/AddysEdge/deployguard/issues/new?template=try-it.yml)
+
+Hosted workflow runs are also linked below. GitHub keeps their logs for 90 days, so the
+committed files above are the durable record:
+[passing gate](https://github.com/AddysEdge/deployguard/actions/runs/40748712946) ·
+[intentionally blocked regression](https://github.com/AddysEdge/deployguard/actions/runs/37548443328) ·
+[cross-platform verification](https://github.com/AddysEdge/deployguard/actions/runs/42758992185).
 
 ### What it is not
 
-DeployGuard is deliberately narrow. It is **not** an AI PR reviewer, a Postman clone, a dashboard, a distributed job platform, or a general load tester. It does not capture or replay production traffic, send request bodies, follow redirects, retry failed exchanges at the application level, or store history.
+DeployGuard is deliberately narrow. It is **not** an AI PR reviewer, a Postman clone, a dashboard, or a general load tester. It does not capture or replay production traffic, send request bodies, follow redirects, retry failed exchanges at the application level, or store history.
 
 Traffic replay and response diffing are established ideas, and DeployGuard did not invent them. [Speedscale](https://speedscale.com/) replays captured traffic, [Postman](https://www.postman.com/) runs request collections and assertions, Twitter's [Diffy](https://github.com/opendiffy/diffy) compares a candidate against two instances of the primary to filter noise, and [k6](https://grafana.com/docs/k6/latest/) does load testing. DeployGuard's contribution is a small, inspectable implementation of one core: a baseline-versus-candidate comparison with strict safety limits, a semantic JSON comparator, honest handling of untrustworthy baselines, a two-round latency gate, and a precise CI exit-code contract.
 
