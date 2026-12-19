@@ -15,7 +15,7 @@ Download `checksums.txt` beside your archive. On Linux, use `sha256sum`; on macO
 the value for the exact filename before extraction.
 
 ```bash
-tar -xzf deployguard_v0.1.0_linux_amd64.tar.gz
+tar -xzf deployguard_v0.1.1_linux_amd64.tar.gz
 ./deployguard version
 ./deployguard validate --config deployguard.yaml
 ```
@@ -36,7 +36,7 @@ On Windows, pass the path to `deployguard.exe`. It records a clean PASS and an
 expected regression FAIL, with JSON reports and a transcript under `reports/`.
 It requires no Go installation, credentials or external API. The
 [published-binary workflow](../.github/workflows/published-demo.yml) verifies this
-on Linux, Windows and macOS using the checksummed v0.1.0 release.
+on Linux, Windows and macOS using the checksummed v0.1.1 release.
 
 Use two unused ports. The sample below compares the healthy baseline to the deliberately
 regressed fixture. A FAIL and exit code 1 are the expected result. Choose
@@ -101,7 +101,7 @@ Only compare origins you own or have authorization to test.
 With Go 1.27.5 or newer, Bash, tar and sha256sum installed:
 
 ```bash
-bash scripts/package-release.sh v0.1.0
+bash scripts/package-release.sh v0.1.1
 ```
 
 The script writes archives and checksums under the ignored `dist/` directory. A manual run of

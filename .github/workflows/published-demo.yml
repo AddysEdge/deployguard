@@ -32,7 +32,7 @@ jobs:
           import { appendFileSync } from 'node:fs';
           const os = process.platform === 'win32' ? 'windows' : process.platform;
           const arch = process.arch === 'x64' ? 'amd64' : process.arch;
-          appendFileSync(process.env.GITHUB_ENV, 'BUNDLE=deployguard_v0.1.0_' + os + '_' + arch + '.tar.gz\n');
+          appendFileSync(process.env.GITHUB_ENV, 'BUNDLE=deployguard_v0.1.1_' + os + '_' + arch + '.tar.gz\n');
           JS
       - name: Download and verify the published release
         shell: bash
@@ -40,7 +40,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/release-bundle"
-          gh release download v0.1.0 --repo AddysEdge/deployguard --pattern "$BUNDLE" --pattern checksums.txt --dir "$RUNNER_TEMP/release-bundle"
+          gh release download v0.1.1 --repo AddysEdge/deployguard --pattern "$BUNDLE" --pattern checksums.txt --dir "$RUNNER_TEMP/release-bundle"
           node --input-type=module <<'JS'
           import { createHash } from 'node:crypto';
           import { execFileSync } from 'node:child_process';

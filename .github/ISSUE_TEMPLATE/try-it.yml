@@ -11,7 +11,7 @@ body:
     id: environment
     attributes:
       label: OS, CPU and DeployGuard version
-      placeholder: "Windows x64, deployguard v0.1.0"
+      placeholder: "Windows x64, deployguard v0.1.1"
     validations:
       required: true
   - type: textarea
