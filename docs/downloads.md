@@ -98,7 +98,7 @@ Only compare origins you own or have authorization to test.
 
 ## Build bundles from source
 
-With Go 1.27+, Bash, tar and sha256sum installed:
+With Go 1.27.5 or newer, Bash, tar and sha256sum installed:
 
 ```bash
 bash scripts/package-release.sh v0.1.0

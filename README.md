@@ -57,7 +57,7 @@ Architecture, package responsibilities and failure handling are described in [do
 For a native binary and fixture server without a Go installation, use the
 [download and demo instructions](docs/downloads.md). The commands below build from source.
 
-**Prerequisites:** Go 1.27 or newer, plus `bash` and `curl` for the release-gate script. On Ubuntu (including GitHub Actions) these are standard. On Windows, use Git Bash; the script adds `.exe` automatically. No Docker, database, credentials or network access beyond loopback are needed.
+**Prerequisites:** Go 1.27.5 or newer (an older Go 1.21+ toolchain downloads it automatically), plus `bash` and `curl` for the release-gate script. On Ubuntu (including GitHub Actions) these are standard. On Windows, use Git Bash; the script adds `.exe` automatically. No Docker, database, credentials or network access beyond loopback are needed.
 
 **One command: the full demo.** This builds both binaries, starts a baseline fixture and a candidate fixture, waits for readiness, runs DeployGuard, writes a report, and exits with DeployGuard's own exit code:
 
