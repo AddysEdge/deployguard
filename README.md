@@ -40,8 +40,8 @@ It is a single Go CLI meant for a CI release gate. You describe a small, version
 ```mermaid
 flowchart LR
     W["workload.yaml<br/>GET/HEAD scenarios"] --> DG["deployguard compare"]
-    DG -->|"baseline, candidate,<br/>baseline, candidate"| B[("baseline<br/>release")]
-    DG --> C[("candidate<br/>release")]
+    DG -->|"observations 1 and 3"| B[("baseline<br/>release")]
+    DG -->|"observations 2 and 4"| C[("candidate<br/>release")]
     DG --> BEH["behavior check<br/>baseline stability, then<br/>semantic JSON diff"]
     BEH --> PERF["optional p95 gate<br/>2 alternating rounds"]
     PERF --> OUT["terminal summary,<br/>report.json, exit code"]
